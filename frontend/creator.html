@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Creator Studio - FlipPlay</title>
+<link rel="stylesheet" href="style.css">
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script>
+// Route guard: berjalan sebelum halaman digambar
+if (!getToken()) goLogin('guest');
+else if (getRole() !== 'creator') goLogin('forbidden');
+</script>
+</head>
+<body>
+<nav></nav>
+<main>
+<h1>Creator Studio</h1>
+<p id="status" role="status"></p>
+<form id="form" novalidate>
+<h2 id="formTitle">Tambah konten</h2>
+<label for="title">Judul</label>
+<input id="title" name="title" type="text">
+<small data-error="title"></small>
+<label for="type">Jenis</label>
+<select id="type" name="type"><option>Anime</option><option>Manga</option><option>Drama</option><option>Light Novel</option></select>
+<small data-error="type"></small>
+<label for="genres">Genre (pisahkan dengan koma)</label>
+<input id="genres" name="genres" type="text">
+<small data-error="genres"></small>
+<label for="length">Jumlah episode/chapter/volume</label>
+<input id="length" name="length" type="number">
+<small data-error="length"></small>
+<label for="score">Skor 0-10 (opsional)</label>
+<input id="score" name="score" type="number" step="0.01">
+<small data-error="score"></small>
+<label for="creator">Studio/Penulis/Negara (opsional)</label>
+<input id="creator" name="creator" type="text">
+<small data-error="creator"></small>
+<label for="thumbnail">Sampul (jpg, png, webp, maks. 2 MB)</label>
+<input id="thumbnail" name="thumbnail" type="file" accept="image/jpeg,image/png,image/webp">
+<small data-error="thumbnail"></small>
+<div class="actions"><button id="save">Simpan</button><button type="button" id="cancel" hidden>Batal</button></div>
+</form>
+<h2>Konten Anda kelola</h2>
+<div id="list" class="grid"></div>
+<div id="pager" class="actions"></div>
+</main>
+<script>
+renderNav();
+const form = $('#form');
+let editId = null;
+let currentPage = 1;
+
+function setMode(media) {
+  editId = media?.id ?? null;
+  form.reset();
+  clearErrors(form);
+  $('#formTitle').textContent = media ? `Ubah: ${media.title}` : 'Tambah konten';
+  $('#cancel').hidden = !media;
+  if (!media) return;
+  for (const key of ['title', 'type', 'length', 'score', 'creator']) form.elements[key].value = media[key] ?? '';
+  form.elements.genres.value = media.genres.join(', ');
+  form.scrollIntoView();
+}
+$('#cancel').onclick = () => setMode(null);
+
+form.onsubmit = (e) => {
+  e.preventDefault();
+  clearErrors(form);
+  const data = new FormData(form);
+  const genres = data.get('genres').split(',').map((g) => g.trim()).filter(Boolean);
+  data.delete('genres');
+  genres.forEach((g) => data.append('genres[]', g));
+  if (!genres.length) data.append('genres', '');
+  if (!form.elements.thumbnail.files.length) data.delete('thumbnail');
+  // PHP tidak membaca multipart pada PATCH, jadi pakai method spoofing
+  if (editId) data.append('_method', 'PATCH');
+
+  showStatus('Menyimpan…');
+  withLoading($('#save'), 'Menyimpan…', async () => {
+    try {
+      await apiFetch(editId ? `/creator/media/${editId}` : '/creator/media', { method: 'POST', body: data });
+      const message = editId ? 'Perubahan disimpan.' : 'Konten ditambahkan.';
+      setMode(null);
+      await load(currentPage);
+      showStatus(message);
+    } catch (error) { showErrors(form, error); }
+  });
+};
+
+function card(m) {
+  const edit = el('button', { type: 'button', textContent: 'Ubah', onclick: () => setMode(m) });
+  const remove = el('button', { type: 'button', textContent: 'Hapus' });
+  remove.onclick = () => {
+    if (!confirm(`Hapus "${m.title}"? Tindakan ini tidak bisa dibatalkan.`)) return;
+    showStatus('Menghapus…');
+    withLoading(remove, 'Menghapus…', async () => {
+      try {
+        await apiFetch(`/creator/media/${m.id}`, { method: 'DELETE' });
+        if (editId === m.id) setMode(null);
+        await load(currentPage);
+        showStatus('Konten dihapus.');
+      } catch (error) { showStatus(error.message, true); }
+    });
+  };
+  return el('article', {}, cover(m), el('h3', { textContent: m.title }), el('p', { textContent: m.type }),
+    el('div', { className: 'actions' }, edit, remove));
+}
+
+async function load(page = 1) {
+  showStatus('Memuat konten…');
+  try {
+    const { data, meta } = await apiFetch(`/creator/media?per_page=50&page=${page}`);
+    currentPage = page;
+    $('#list').replaceChildren(...data.map(card));
+    renderPager(meta, load);
+    showStatus('');
+  } catch (error) { showStatus(error.message, true); }
+}
+load();
+</script>
+</body>
+</html>

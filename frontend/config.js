@@ -1,0 +1,2 @@
+// Satu-satunya tempat alamat API. Ganti di sini saat backend pindah.
+const API_BASE_URL = 'http://127.0.0.1:8000/api';

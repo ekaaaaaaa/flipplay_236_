@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Katalog - FlipPlay</title>
+<link rel="stylesheet" href="style.css">
+<script src="config.js"></script>
+<script src="app.js"></script>
+</head>
+<body>
+<nav></nav>
+<main>
+<h1>Katalog</h1>
+<p id="status" role="status"></p>
+<div id="list" class="grid"></div>
+<div id="pager" class="actions"></div>
+</main>
+<script>
+renderNav();
+async function load(page = 1) {
+  showStatus('Memuat konten…');
+  try {
+    const { data, meta } = await apiFetch(`/media?per_page=50&page=${page}`);
+    $('#list').replaceChildren(...data.map((m) => el('article', {},
+      cover(m),
+      el('h3', { textContent: m.title }),
+      el('p', { textContent: `${m.type}, ${m.length_info}` }),
+      el('p', { textContent: m.genres.join(', ') }),
+      el('p', { textContent: `Skor: ${m.score ?? '-'}` }),
+      m.creator && el('p', { textContent: `${m.creator_label}: ${m.creator}` }),
+    )));
+    renderPager(meta, load);
+    showStatus(data.length ? '' : 'Belum ada konten.');
+  } catch (error) { showStatus(error.message, true); }
+}
+load();
+</script>
+</body>
+</html>

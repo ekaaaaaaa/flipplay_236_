@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daftar - FlipPlay</title>
+<link rel="stylesheet" href="style.css">
+<script src="config.js"></script>
+<script src="app.js"></script>
+</head>
+<body>
+<nav></nav>
+<main class="narrow">
+<h1>Daftar</h1>
+<p id="status" role="status"></p>
+<form id="form" novalidate>
+<label for="name">Nama</label>
+<input id="name" name="name" type="text">
+<small data-error="name"></small>
+<label for="email">Email</label>
+<input id="email" name="email" type="email">
+<small data-error="email"></small>
+<label for="password">Password (minimal 8 karakter)</label>
+<input id="password" name="password" type="password">
+<small data-error="password"></small>
+<button>Daftar</button>
+</form>
+<p>Sudah punya akun? <a href="login.html">Masuk</a></p>
+</main>
+<script>
+renderNav();
+$('#form').onsubmit = (e) => {
+  e.preventDefault();
+  const form = e.target;
+  clearErrors(form);
+  showStatus('Mendaftarkan akun…');
+  withLoading(form.querySelector('button'), 'Mendaftar…', async () => {
+    try {
+      await apiFetch('/auth/register', { method: 'POST', auth: false, body: JSON.stringify(Object.fromEntries(new FormData(form))) });
+      location.href = 'login.html?m=registered';
+    } catch (error) { showErrors(form, error); }
+  });
+};
+</script>
+</body>
+</html>
