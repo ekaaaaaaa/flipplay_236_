@@ -1,9 +1,30 @@
 # FlipPlay REST API (Laravel 12) + Frontend - Modul 6
 
-Demo Praktikum Pemrograman Web - **Modul 5: Autentikasi JWT, Middleware, Role & File Upload**.
+Demo Praktikum Pemrograman Web.
 
-Melanjutkan FlipPlay Modul 4 (CRUD Media, Pengguna, koleksi). Pada modul ini ditambahkan:
-**JWT**, **middleware + route terproteksi**, **role (user & creator)**, **Creator Studio**, dan **upload thumbnail**.
+## Deskripsi Proyek
+
+FlipPlay adalah aplikasi pengelolaan media yang terdiri dari REST API (Laravel 12) dan
+frontend HTML/CSS/JavaScript murni. Pengguna dapat mendaftar, login, melihat media, dan
+mengelola koleksi pribadi. Creator dapat mengelola konten melalui Creator Studio,
+termasuk mengunggah thumbnail.
+
+Fitur dasar:
+- Autentikasi JWT (register, login, profil, logout)
+- Hak akses berdasarkan role (`user` dan `creator`)
+- Daftar dan detail media dengan pencarian serta filter
+- Koleksi pribadi pengguna
+- Creator Studio (CRUD konten dan upload thumbnail)
+
+## Fitur Baru (Development Challenge UAP)
+
+| Fitur | Deskripsi | File/endpoint terkait |
+|---|---|---|
+| [creator mode] | [hanya kreator yang nantinya dapat mengedit, menghapus da menambahkan media baru] |
+
+## Fitur Belum Selesai / Kendala
+
+Tidak ada kendala yang diketahui.
 
 ## Frontend (Modul 6)
 
